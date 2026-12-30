@@ -3,7 +3,8 @@
 return [
   'js' => [
     //'/leaflet/1.5.1/leaflet.js',
-    NODE . '/leaflet/dist/leaflet-global.js',
+    //NODE . '/leaflet/dist/leaflet-global.js',
+    NODE . '/leaflet/dist/leaflet.js',
     $PATH . '/plugin.js',
   ],
   'css' => [

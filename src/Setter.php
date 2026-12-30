@@ -46,15 +46,61 @@ class Setter extends \Waxedphp\Waxedphp\Php\Setters\AbstractSetter {
     return $this;
   }
 
-  function addMarker(float $x, float $y, string $text) {
+  /**
+  * Adds a marker.
+  *
+  * The text is shown as a plain text. Options:
+  * - icon: name of an icon from addIcon()
+  * - group: name of a group
+  * - point_id: your own number or name of the marker, sent back after a click
+  * - zIndex: a higher marker is above the others
+  * - html: HTML for the popup, instead of the text. Never put texts from users here.
+  *
+  * @param float $x latitude
+  * @param float $y longitude
+  * @param string $text
+  * @param array<string, mixed> $options
+  */
+  function addMarker(float $x, float $y, string $text = '', array $options = []) {
     $cmd = [
       'pos' => [$x,$y],
-      'txt' => $text,
     ];
+    if ($text !== '') $cmd['txt'] = $text;
+    foreach (['icon', 'group', 'point_id', 'zIndex', 'html'] as $k) {
+      if (isset($options[$k])) $cmd[$k] = $options[$k];
+    }
     $this->markers[] = $cmd;
     return $this;
   }
 
+  /**
+  * Adds an icon for markers.
+  *
+  * @param string $name
+  * @param string $url
+  * @param array<string, mixed> $options iconSize, iconAnchor, popupAnchor, shadowUrl...
+  */
+  function addIcon(string $name, string $url, array $options = []) {
+    $this->commands['icons'][$name] = ['iconUrl' => $url] + $options;
+    return $this;
+  }
+
+  /**
+  * Opens the popup of a marker.
+  *
+  * @param int|string $point point_id of the marker
+  * @param string $group optional
+  */
+  function openMarkerPopup(int|string $point, string $group = '') {
+    $this->commands['markerPopup'] = ['point' => $point];
+    if ($group !== '') $this->commands['markerPopup']['group'] = $group;
+    return $this;
+  }
+
+  /**
+  * Opens a popup. The text is shown as a plain text.
+  * For trusted HTML, use the parameter 'html'.
+  */
   function setPopup(float $x, float $y, string $text, array $params = []) {
     $cmd = [
       'pos' => [$x,$y],
@@ -76,6 +122,7 @@ class Setter extends \Waxedphp\Waxedphp\Php\Setters\AbstractSetter {
       'closeOnEscapeKey' => 'Boolean',
       'closeOnClick' => 'Boolean',
       'className' => 'String',
+      'html' => 'String',
     ];
     foreach($params as $k=>$v) {
       if ((isset($allowed[$k]))&&($this->is_type($allowed[$k], $v))) {
@@ -125,6 +172,7 @@ class Setter extends \Waxedphp\Waxedphp\Php\Setters\AbstractSetter {
       case 'boolean': return is_bool($value); break;
       case 'integer': return is_int($value); break;
       case 'float': return is_float($value); break;
+      case 'number': return is_int($value) || is_float($value); break;
       case 'string': return is_string($value); break;
       case 'array': return is_array($value); break;
       case 'object': return is_object($value); break;
@@ -134,8 +182,9 @@ class Setter extends \Waxedphp\Waxedphp\Php\Setters\AbstractSetter {
       case 'point': return (
           (is_array($value))
           &&(count($value)==2)
-          &&(is_float($value[0]))
-          &&(is_float($value[2]))
+          &&(isset($value[0], $value[1]))
+          &&(is_int($value[0]) || is_float($value[0]))
+          &&(is_int($value[1]) || is_float($value[1]))
         );
       break;
     }
