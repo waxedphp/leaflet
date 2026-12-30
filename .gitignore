@@ -2,3 +2,4 @@
 src/*.phpcommented.php
 src/Uploaders/*.phpcommented.php
 *.patch
+backup/*

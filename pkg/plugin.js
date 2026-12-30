@@ -23,6 +23,7 @@
         'keepInView':'boolean',
         'closeButton':'boolean',
         'autoClose':'boolean',
+        'closeOnEscapeKey':'boolean',
         'closeOnClick':'boolean',
         'className':'string',
         'interactive':'boolean'

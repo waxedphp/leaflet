@@ -3,7 +3,7 @@
     "description": "Mobile-friendly interactive maps - within WaxedPHP environment.",
     "type": "library",
     "license": "BSD-2-Clause",
-    "version": "0.3.1",
+    "version": "0.3.2",
     "autoload": {
         "psr-4": {
             "Waxedphp\\Leaflet\\": "src/"
